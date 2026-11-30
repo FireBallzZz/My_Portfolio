@@ -1,35 +1,38 @@
 "use client";
 
 import { useState } from "react";
-import { motion } from "framer-motion";
+import clsx from "clsx";
 import { projects } from "@/lib/data";
 import SectionTag from "./SectionTag";
 import ProjectCard from "./ProjectCard";
 
 const FILTERS = [
   { id: "all", label: "All" },
-  { id: "featured", label: "Featured" },
+  { id: "research", label: "ML and research" },
   { id: "fullstack", label: "Full-stack" },
-  { id: "ml", label: "ML / Research" },
 ] as const;
 
 type FilterId = (typeof FILTERS)[number]["id"];
 
+function isResearch(p: (typeof projects)[number]) {
+  const c = p.category.toLowerCase();
+  return c.includes("machine learning") || c.includes("research");
+}
+
 function matchesFilter(p: (typeof projects)[number], filter: FilterId) {
-  if (filter === "all") return true;
-  if (filter === "featured") return p.featured;
-  if (filter === "fullstack")
-    return p.category.toLowerCase().includes("full-stack");
-  if (filter === "ml")
-    return (
-      p.category.toLowerCase().includes("machine learning") || p.featured
-    );
+  if (filter === "research") return isResearch(p);
+  if (filter === "fullstack") return !isResearch(p);
   return true;
 }
 
 export default function Projects() {
   const [filter, setFilter] = useState<FilterId>("all");
-  const filtered = projects.filter((p) => matchesFilter(p, filter));
+  // Numbering follows the list order so it never skips.
+  const numbered = projects.map((p, i) => ({ p, n: i + 1 }));
+  const visible = numbered.filter(({ p }) => matchesFilter(p, filter));
+  const counts = Object.fromEntries(
+    FILTERS.map((f) => [f.id, projects.filter((p) => matchesFilter(p, f.id)).length])
+  ) as Record<FilterId, number>;
 
   return (
     <section
@@ -41,7 +44,7 @@ export default function Projects() {
         <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-end">
           <SectionTag index="03" stage="inference" title="Selected Work" />
           <div
-            className="flex flex-wrap items-center gap-1.5 self-start rounded-full border border-line bg-panel/50 p-1 backdrop-blur-md sm:self-end"
+            className="mb-5 flex items-center gap-1 rounded-[10px] border border-white/[0.07] bg-panel p-1"
             role="tablist"
             aria-label="Filter projects"
           >
@@ -51,40 +54,27 @@ export default function Projects() {
                 role="tab"
                 aria-selected={filter === f.id}
                 onClick={() => setFilter(f.id)}
-                className={
-                  "relative rounded-full px-3 py-1.5 font-mono text-[10px] uppercase tracking-wider transition-colors " +
-                  (filter === f.id
-                    ? "text-ink"
-                    : "text-muted hover:text-ink")
-                }
-              >
-                {filter === f.id && (
-                  <motion.span
-                    layoutId="filter-pill"
-                    className="absolute inset-0 rounded-full bg-violet/20 ring-1 ring-violet/40"
-                    transition={{ type: "spring", stiffness: 400, damping: 30 }}
-                  />
+                className={clsx(
+                  "flex h-8 items-center gap-2 rounded-md px-3 text-[13px] transition-colors duration-150",
+                  filter === f.id
+                    ? "bg-panel-2 text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
+                    : "text-muted hover:text-ink"
                 )}
-                <span className="relative">{f.label}</span>
+              >
+                {f.label}
+                <span className="font-mono text-[11px] tabular-nums text-muted">{counts[f.id]}</span>
               </button>
             ))}
           </div>
         </div>
 
-        <motion.div
-          layout
-          className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2"
-        >
-          {filtered.map((project, i) => (
-            <ProjectCard key={project.id} project={project} index={i} />
+        <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2">
+          {visible.map(({ p, n }) => (
+            <div key={p.id} className={p.featured ? "md:col-span-2" : undefined}>
+              <ProjectCard project={p} number={n} />
+            </div>
           ))}
-        </motion.div>
-
-        {filtered.length === 0 && (
-          <p className="mt-12 text-center font-mono text-sm text-muted">
-            nothing here in this filter — try another.
-          </p>
-        )}
+        </div>
       </div>
     </section>
   );

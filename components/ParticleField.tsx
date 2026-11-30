@@ -21,12 +21,16 @@ export default function ParticleField() {
     );
     camera.position.z = 12;
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    const renderer = new THREE.WebGLRenderer({
+      antialias: false, // points don't benefit from MSAA; saves GPU fill-rate
+      alpha: true,
+      powerPreference: "low-power",
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     renderer.setSize(container.clientWidth, container.clientHeight);
     container.appendChild(renderer.domElement);
 
-    const COUNT = 900;
+    const COUNT = window.innerWidth < 768 ? 450 : 900;
     const positions = new Float32Array(COUNT * 3);
     const colors = new Float32Array(COUNT * 3);
     const violet = new THREE.Color("#7c5cff");
@@ -69,17 +73,37 @@ export default function ParticleField() {
       targetX = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
       targetY = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
     };
-    window.addEventListener("pointermove", handlePointer);
+    window.addEventListener("pointermove", handlePointer, { passive: true });
 
     const handleResize = () => {
       if (!container) return;
       camera.aspect = container.clientWidth / container.clientHeight;
       camera.updateProjectionMatrix();
       renderer.setSize(container.clientWidth, container.clientHeight);
+      if (reduceMotion) renderer.render(scene, camera);
     };
     window.addEventListener("resize", handleResize);
 
+    // Only render while the hero is on screen and the tab is visible —
+    // otherwise the GPU keeps spinning for a canvas nobody can see.
     let raf = 0;
+    let onScreen = true;
+    const start = () => {
+      if (!raf && onScreen && !document.hidden) raf = requestAnimationFrame(animate);
+    };
+    const stop = () => {
+      cancelAnimationFrame(raf);
+      raf = 0;
+    };
+    const io = new IntersectionObserver(([entry]) => {
+      onScreen = entry.isIntersecting;
+      if (onScreen) start();
+      else stop();
+    });
+    io.observe(container);
+    const onVisibility = () => (document.hidden ? stop() : start());
+    document.addEventListener("visibilitychange", onVisibility);
+
     const animate = () => {
       if (!reduceMotion) {
         points.rotation.y += 0.0009;
@@ -89,12 +113,15 @@ export default function ParticleField() {
         camera.lookAt(0, 0, -6);
       }
       renderer.render(scene, camera);
-      raf = requestAnimationFrame(animate);
+      // Reduced motion: one static frame is enough.
+      raf = reduceMotion ? 0 : requestAnimationFrame(animate);
     };
-    animate();
+    start();
 
     return () => {
-      cancelAnimationFrame(raf);
+      stop();
+      io.disconnect();
+      document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("pointermove", handlePointer);
       window.removeEventListener("resize", handleResize);
       geometry.dispose();

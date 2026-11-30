@@ -12,12 +12,10 @@ import Timeline from "@/components/Timeline";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
 
-// Lazy-load the RPG game so it doesn't bloat the default landing bundle.
-// ssr: false because the game uses localStorage and requestAnimationFrame.
-const RpgLauncher = dynamic(
-  () => import("@/components/game/RpgLauncher"),
-  { ssr: false }
-);
+// Lazy-load the game (and three.js with it) only when a visitor opts in.
+const RickshawRun = dynamic(() => import("@/components/game/RickshawRun"), {
+  ssr: false,
+});
 
 export default function Home() {
   const [rpgOpen, setRpgOpen] = useState(false);
@@ -57,12 +55,12 @@ export default function Home() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.35 }}
-            className="fixed inset-0 z-[120] overflow-y-auto bg-void"
+            className="fixed inset-0 z-[120] bg-void"
             role="dialog"
             aria-modal="true"
-            aria-label="RPG mode — interactive portfolio"
+            aria-label="Rickshaw Run — Forhad's World"
           >
-            <RpgLauncher onExit={closeRpg} />
+            <RickshawRun onExit={closeRpg} />
           </motion.div>
         )}
       </AnimatePresence>

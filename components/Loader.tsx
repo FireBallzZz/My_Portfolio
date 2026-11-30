@@ -23,7 +23,7 @@ export default function Loader() {
 
     document.body.style.overflow = "hidden";
     const start = performance.now();
-    const duration = 1400;
+    const duration = 900;
     let raf = 0;
     const tick = (now: number) => {
       const elapsed = now - start;

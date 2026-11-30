@@ -319,11 +319,8 @@ export default function About() {
                   </div>
                 </div>
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-400/10 px-2.5 py-1 font-mono text-[9px] uppercase tracking-wider text-emerald-300">
-                  <span className="relative flex h-1.5 w-1.5">
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
-                    <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                  </span>
-                  current
+                  <span className="inline-flex h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                  completed
                 </span>
               </div>
 
@@ -333,7 +330,7 @@ export default function About() {
                   Backend Developer Intern
                 </h4>
                 <span className="font-mono text-[11px] uppercase tracking-[0.15em] text-cyan">
-                  2025 — Present · Hybrid
+                  Sep — Dec 2026 · Hybrid
                 </span>
               </div>
 
@@ -341,15 +338,15 @@ export default function About() {
               <ul className="mt-3 space-y-1.5 text-[12px] leading-relaxed text-violet-soft sm:text-[13px]">
                 <li className="flex gap-2">
                   <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-cyan" />
-                  Shipping production APIs alongside senior backend engineers.
+                  Shipped production APIs alongside senior backend engineers.
                 </li>
                 <li className="flex gap-2">
                   <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-cyan" />
-                  Designing REST endpoints, schemas, and service-to-service contracts.
+                  Designed REST endpoints, schemas, and service-to-service contracts.
                 </li>
                 <li className="flex gap-2">
                   <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-cyan" />
-                  Owning code review, deployment, and on-call hygiene end-to-end.
+                  Owned code review, deployment, and on-call hygiene end-to-end.
                 </li>
               </ul>
 

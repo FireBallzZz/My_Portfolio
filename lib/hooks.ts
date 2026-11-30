@@ -2,22 +2,6 @@
 
 import { useEffect, useState } from "react";
 
-/** Tracks raw viewport mouse coordinates. Cheap, no smoothing — components
- *  that need spring physics should feed this into their own useSpring. */
-export function useMousePosition() {
-  const [position, setPosition] = useState({ x: 0, y: 0 });
-
-  useEffect(() => {
-    const handleMove = (e: MouseEvent) => {
-      setPosition({ x: e.clientX, y: e.clientY });
-    };
-    window.addEventListener("mousemove", handleMove);
-    return () => window.removeEventListener("mousemove", handleMove);
-  }, []);
-
-  return position;
-}
-
 /** True on touch/coarse-pointer devices — used to skip cursor-follow and
  *  tilt effects that don't make sense without a mouse. */
 export function useIsTouchDevice() {

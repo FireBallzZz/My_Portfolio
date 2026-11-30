@@ -5,41 +5,35 @@ import Image from "next/image";
 import { motion, useMotionValue, useSpring } from "framer-motion";
 import {
   ArrowDown,
-  Download,
   FolderGit2,
   Mail,
   Sparkles,
   Play,
 } from "lucide-react";
 import { profile, socials } from "@/lib/data";
-import { useIsTouchDevice, useMousePosition } from "@/lib/hooks";
+import dynamic from "next/dynamic";
+import { useIsTouchDevice } from "@/lib/hooks";
 import AnimatedText from "./AnimatedText";
 import TypingText from "./TypingText";
 import MagneticButton from "./MagneticButton";
-import ParticleField from "./ParticleField";
 import PortraitArt from "./PortraitArt";
+import { GithubIcon, LinkedinIcon } from "./BrandIcons";
+
+const socialIcons: Record<string, React.ElementType> = {
+  GitHub: GithubIcon,
+  LinkedIn: LinkedinIcon,
+  Email: Mail,
+};
+
+// three.js is ~600 KB — load it after first paint, never on the server.
+const ParticleField = dynamic(() => import("./ParticleField"), { ssr: false });
 
 function Portrait() {
   const ref = useRef<HTMLDivElement>(null);
   const isTouch = useIsTouchDevice();
-  const [imgOk, setImgOk] = useState(false);
-
-  // Probe whether the configured avatar URL actually resolves.
-  useEffect(() => {
-    if (!profile.avatar) return;
-    let cancelled = false;
-    const img = new window.Image();
-    img.onload = () => {
-      if (!cancelled) setImgOk(true);
-    };
-    img.onerror = () => {
-      if (!cancelled) setImgOk(false);
-    };
-    img.src = profile.avatar;
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  // Render the optimized image straight away (it's the LCP element) and only
+  // fall back to the generated art if it actually fails to load.
+  const [imgFailed, setImgFailed] = useState(!profile.avatar);
 
   const rotateX = useMotionValue(0);
   const rotateY = useMotionValue(0);
@@ -90,14 +84,15 @@ function Portrait() {
       >
         <div className="gradient-border relative aspect-[4/5] overflow-hidden rounded-[2rem] shadow-[0_30px_80px_-20px_rgba(124,92,255,0.35)]">
           <div className="gradient-border-inner relative h-full w-full overflow-hidden rounded-[calc(2rem-1px)] bg-panel">
-            {imgOk ? (
+            {!imgFailed ? (
               <Image
                 src={profile.avatar}
                 alt={profile.name}
                 fill
-                sizes="(max-width: 768px) 256px, 352px"
+                sizes="(max-width: 640px) 256px, (max-width: 1024px) 320px, 352px"
                 className="object-cover"
-                priority
+                preload
+                onError={() => setImgFailed(true)}
               />
             ) : (
               <PortraitArt initials={profile.initials} />
@@ -130,16 +125,41 @@ function Portrait() {
   );
 }
 
+/** Soft glow that follows the pointer. Writes the transform straight to the
+ *  DOM so moving the mouse doesn't trigger a React render per event. */
 function MouseSpotlight() {
-  const { x, y } = useMousePosition();
+  const ref = useRef<HTMLDivElement>(null);
   const isTouch = useIsTouchDevice();
+
+  useEffect(() => {
+    if (isTouch) return;
+    const el = ref.current;
+    const section = el?.parentElement;
+    if (!el || !section) return;
+    let raf = 0;
+    const onMove = (e: PointerEvent) => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const rect = section.getBoundingClientRect();
+        el.style.transform = `translate3d(${e.clientX - rect.left - 144}px, ${
+          e.clientY - rect.top - 144
+        }px, 0)`;
+      });
+    };
+    window.addEventListener("pointermove", onMove, { passive: true });
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("pointermove", onMove);
+    };
+  }, [isTouch]);
+
   if (isTouch) return null;
   return (
     <div
-      className="pointer-events-none absolute -z-10 h-72 w-72 rounded-full"
+      ref={ref}
+      className="pointer-events-none absolute left-0 top-0 -z-10 h-72 w-72 rounded-full will-change-transform"
       style={{
-        left: x - 144,
-        top: y - 144,
+        transform: "translate3d(-999px, -999px, 0)",
         background:
           "radial-gradient(circle, rgba(124,92,255,0.10) 0%, rgba(34,211,238,0.06) 35%, transparent 70%)",
       }}
@@ -206,16 +226,7 @@ export default function Hero({ onEnterRpg }: HeroProps) {
             className="mt-10 flex flex-wrap items-center gap-3"
           >
             <MagneticButton
-              href={profile.resumeUrl}
-              download
               variant="light"
-              cursorText="get"
-            >
-              <Download size={16} />
-              Download CV
-            </MagneticButton>
-            <MagneticButton
-              variant="dark"
               cursorText="see"
               onClick={() =>
                 document
@@ -248,14 +259,14 @@ export default function Hero({ onEnterRpg }: HeroProps) {
               transition={{ duration: 0.7, delay: 1.25 }}
               onClick={onEnterRpg}
               className="group mt-6 inline-flex items-center gap-3 rounded-full border border-violet/40 bg-gradient-to-r from-violet/15 to-cyan/15 px-4 py-2 text-sm transition-all hover:from-violet/25 hover:to-cyan/25"
-              aria-label="Enter RPG mode"
+              aria-label="Play Rickshaw Run, a game about Forhad"
             >
               <span className="flex h-7 w-7 items-center justify-center rounded-full bg-violet/30 transition-transform group-hover:scale-110">
                 <Play size={12} className="translate-x-[1px] text-violet-soft" />
               </span>
               <span className="flex flex-col items-start leading-tight">
                 <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-cyan">
-                  feeling playful?
+                  rickshaw run · a game
                 </span>
                 <span className="font-display text-sm text-ink">
                   Enter Forhad&rsquo;s World
@@ -279,20 +290,27 @@ export default function Hero({ onEnterRpg }: HeroProps) {
               find me on
             </span>
             <div className="flex items-center gap-2">
-              {socials.map((s) => (
-                <a
-                  key={s.label}
-                  href={s.href}
-                  target={s.href.startsWith("http") ? "_blank" : undefined}
-                  rel={s.href.startsWith("http") ? "noreferrer" : undefined}
-                  aria-label={s.label}
-                  className="flex h-9 w-9 items-center justify-center rounded-full border border-line text-muted transition-all hover:-translate-y-0.5 hover:border-violet/40 hover:bg-violet/10 hover:text-ink"
-                >
-                  <span className="font-mono text-xs font-medium">
-                    {s.label[0]}
-                  </span>
-                </a>
-              ))}
+              {socials.map((s) => {
+                const Icon = socialIcons[s.label];
+                return (
+                  <a
+                    key={s.label}
+                    href={s.href}
+                    target={s.href.startsWith("http") ? "_blank" : undefined}
+                    rel={s.href.startsWith("http") ? "noreferrer" : undefined}
+                    aria-label={s.label}
+                    className="flex h-9 w-9 items-center justify-center rounded-full border border-line text-muted transition-all hover:-translate-y-0.5 hover:border-violet/40 hover:bg-violet/10 hover:text-ink"
+                  >
+                    {Icon ? (
+                      <Icon width={15} height={15} />
+                    ) : (
+                      <span className="font-mono text-xs font-medium">
+                        {s.label[0]}
+                      </span>
+                    )}
+                  </a>
+                );
+              })}
             </div>
           </motion.div>
         </div>
