@@ -11,13 +11,12 @@ import Projects from "@/components/Projects";
 import Timeline from "@/components/Timeline";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
+import { OPEN_GAME_EVENT } from "@/components/RickshawScroll";
 
-// Lazy-load the RPG game so it doesn't bloat the default landing bundle.
-// ssr: false because the game uses localStorage and requestAnimationFrame.
-const RpgLauncher = dynamic(
-  () => import("@/components/game/RpgLauncher"),
-  { ssr: false }
-);
+// Lazy-load the game (and three.js with it) only when a visitor opts in.
+const RickshawRun = dynamic(() => import("@/components/game/RickshawRun"), {
+  ssr: false,
+});
 
 export default function Home() {
   const [rpgOpen, setRpgOpen] = useState(false);
@@ -34,6 +33,12 @@ export default function Home() {
 
   const openRpg = useCallback(() => setRpgOpen(true), []);
   const closeRpg = useCallback(() => setRpgOpen(false), []);
+
+  // The little scroll rickshaw at the bottom of the screen opens the game.
+  useEffect(() => {
+    window.addEventListener(OPEN_GAME_EVENT, openRpg);
+    return () => window.removeEventListener(OPEN_GAME_EVENT, openRpg);
+  }, [openRpg]);
 
   return (
     <>
@@ -57,12 +62,12 @@ export default function Home() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.35 }}
-            className="fixed inset-0 z-[120] overflow-y-auto bg-void"
+            className="theme-night fixed inset-0 z-[120] bg-void"
             role="dialog"
             aria-modal="true"
-            aria-label="RPG mode — interactive portfolio"
+            aria-label="Rickshaw Run — Forhad's World"
           >
-            <RpgLauncher onExit={closeRpg} />
+            <RickshawRun onExit={closeRpg} />
           </motion.div>
         )}
       </AnimatePresence>

@@ -1,130 +1,115 @@
 "use client";
 
-import { useRef } from "react";
-import { motion, useMotionValue, useSpring } from "framer-motion";
+import { motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
+import clsx from "clsx";
 import type { Project } from "@/lib/data";
-import { useIsTouchDevice } from "@/lib/hooks";
 import { ProjectMock } from "./ProjectMock";
+import { Flower, PAINT_CYCLE, PAINTS } from "./paint/Motifs";
 
-export default function ProjectCard({
-  project,
-  index,
-}: {
-  project: Project;
-  index: number;
-}) {
-  const ref = useRef<HTMLDivElement>(null);
-  const isTouch = useIsTouchDevice();
+function ProjectLinks({ links }: { links: Project["links"] }) {
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      {links.map((link) => {
+        const href = link.href.trim();
+        if (!href || href === "#") {
+          return (
+            <span
+              key={link.label}
+              className="inline-flex h-9 items-center rounded-lg border-2 border-dashed border-ink/40 px-3 text-[13px] font-bold text-ink/50"
+              title="Not public yet"
+            >
+              {link.label} · soon
+            </span>
+          );
+        }
+        const external = href.startsWith("http");
+        return (
+          <a
+            key={link.label}
+            href={href}
+            target={external ? "_blank" : undefined}
+            rel={external ? "noreferrer" : undefined}
+            data-cursor-text="open"
+            className="plate plate-press inline-flex h-9 items-center gap-1 rounded-lg bg-panel px-3 text-[13px] font-extrabold text-ink"
+          >
+            {link.label}
+            <ArrowUpRight size={15} strokeWidth={2.5} />
+          </a>
+        );
+      })}
+    </div>
+  );
+}
 
-  const rotateX = useMotionValue(0);
-  const rotateY = useMotionValue(0);
-  const springX = useSpring(rotateX, { stiffness: 200, damping: 22 });
-  const springY = useSpring(rotateY, { stiffness: 200, damping: 22 });
-
-  const handleMove = (e: React.MouseEvent) => {
-    if (isTouch || !ref.current) return;
-    const rect = ref.current.getBoundingClientRect();
-    const px = (e.clientX - rect.left) / rect.width - 0.5;
-    const py = (e.clientY - rect.top) / rect.height - 0.5;
-    rotateY.set(px * 8);
-    rotateX.set(py * -8);
-  };
-
-  const reset = () => {
-    rotateX.set(0);
-    rotateY.set(0);
-  };
+/** Each project is a painted rickshaw panel; its preview plays on a little
+ *  tin-framed "TV" screen, kept in the night palette. */
+export default function ProjectCard({ project, number }: { project: Project; number: number }) {
+  const featured = !!project.featured;
+  const color = featured ? PAINTS.red : PAINT_CYCLE[(number + 1) % PAINT_CYCLE.length];
 
   return (
     <motion.article
-      initial={{ opacity: 0, y: 40 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.25 }}
-      transition={{
-        duration: 0.7,
-        delay: (index % 2) * 0.1,
-        ease: [0.22, 1, 0.36, 1],
-      }}
-      style={{ perspective: 1200 }}
-      className={project.featured ? "md:col-span-2" : ""}
+      whileHover={{ y: -6, rotate: number % 2 ? 0.6 : -0.6 }}
+      transition={{ type: "spring", stiffness: 260, damping: 18 }}
+      className={clsx("plate group relative flex h-full flex-col rounded-2xl bg-panel", featured && "lg:grid lg:grid-cols-[1.25fr_1fr]")}
     >
-      <motion.div
-        ref={ref}
-        onMouseMove={handleMove}
-        onMouseLeave={reset}
-        style={{
-          rotateX: springX,
-          rotateY: springY,
-          transformStyle: "preserve-3d",
-        }}
-        className="gradient-border group relative h-full overflow-hidden rounded-3xl bg-panel"
+      {featured && <Flower size={54} className="absolute -left-5 -top-6 z-10" petal={PAINTS.pink} />}
+
+      <div
+        className={clsx(
+          "border-b-2 border-ink p-3",
+          featured ? "rounded-t-[14px] lg:rounded-l-[14px] lg:rounded-tr-none lg:border-b-0 lg:border-r-2" : "rounded-t-[14px]"
+        )}
+        style={{ background: color }}
       >
-        <div className="gradient-border-inner relative h-full rounded-[calc(1.5rem-1px)] p-8 sm:p-10">
-          <div
-            className="pointer-events-none absolute -inset-1 -z-10 opacity-0 blur-3xl transition-opacity duration-500 group-hover:opacity-100 bg-[radial-gradient(circle_at_30%_20%,rgba(124,92,255,0.25),transparent_60%)]"
-            aria-hidden
-          />
-
-          <div className="flex items-start justify-between gap-4">
-            <span className="font-mono text-xs text-cyan">{project.index}</span>
-            <span className="rounded-full border border-line px-3 py-1 font-mono text-[10px] uppercase tracking-wider text-muted">
-              {project.category}
-            </span>
-          </div>
-
-          <div className="mt-5" style={{ transform: "translateZ(40px)" }}>
+        <div className="tin rounded-xl p-2">
+          <div className={clsx("theme-night overflow-hidden rounded-lg border-2 border-ink", featured ? "" : "h-[168px]")}>
             <ProjectMock id={project.id} />
           </div>
+        </div>
+      </div>
 
-          <h3 className="mt-2 font-display text-2xl font-medium text-ink sm:text-3xl">
+      <div className={clsx("flex flex-1 flex-col gap-4 p-6", featured && "lg:p-8")}>
+        <div className="flex items-center justify-between gap-3">
+          <span
+            className="sign sign-sm flex h-9 min-w-9 items-center justify-center rounded-lg border-2 border-ink px-1.5 text-[15px] text-panel"
+            style={{ background: color }}
+          >
+            {String(number).padStart(2, "0")}
+          </span>
+          {featured ? (
+            <span className="plate -rotate-2 rounded-md bg-yellow px-2.5 py-0.5 text-[12px] font-extrabold text-ink">
+              thesis · in progress
+            </span>
+          ) : (
+            <span className="font-mono text-[12px] text-muted">{project.year}</span>
+          )}
+        </div>
+
+        <div>
+          <h3 className={clsx("font-extrabold leading-tight tracking-tight text-ink", featured ? "text-[30px] sm:text-[36px]" : "text-[24px]")}>
             {project.title}
           </h3>
-          <p className="mt-2 font-mono text-sm text-violet-soft">
+          <p className="mt-1.5 text-[15px] font-bold" style={{ color: featured ? PAINTS.red : PAINTS.teal }}>
             {project.tagline}
           </p>
-
-          <motion.p
-            initial={{ opacity: 0, height: 0 }}
-            whileInView={{ opacity: 1, height: "auto" }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.2, duration: 0.5 }}
-            className="mt-4 max-w-2xl text-sm leading-relaxed text-muted sm:text-base"
-          >
-            {project.description}
-          </motion.p>
-
-          <div className="mt-6 flex flex-wrap gap-2">
-            {project.tags.map((tag) => (
-              <motion.span
-                key={tag}
-                whileHover={{ y: -2, scale: 1.05 }}
-                className="rounded-full bg-panel-2 px-3 py-1 text-xs text-muted ring-1 ring-line transition-colors group-hover:text-ink"
-              >
-                {tag}
-              </motion.span>
-            ))}
-          </div>
-
-          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
-            {project.links.map((link) => (
-              <a
-                key={link.label}
-                href={link.href || "#"}
-                target={link.href.startsWith("http") ? "_blank" : undefined}
-                rel={link.href.startsWith("http") ? "noreferrer" : undefined}
-                className="inline-flex items-center gap-1 font-mono text-xs uppercase tracking-wider text-ink transition-colors hover:text-cyan"
-              >
-                {link.label}
-                <ArrowUpRight size={13} />
-              </a>
-            ))}
-            <span className="ml-auto font-mono text-xs text-muted">
-              {project.year}
-            </span>
-          </div>
         </div>
-      </motion.div>
+
+        <p className={clsx("text-[15px] leading-6 text-ink/75", !featured && "line-clamp-3")}>{project.description}</p>
+
+        <div className="flex flex-wrap gap-2">
+          {project.tags.map((t) => (
+            <span key={t} className="rounded-full border-2 border-ink bg-panel-2 px-2.5 py-0.5 text-[12px] font-bold text-ink">
+              {t}
+            </span>
+          ))}
+        </div>
+
+        <div className="mt-auto border-t-2 border-dashed border-ink/25 pt-4">
+          <ProjectLinks links={project.links} />
+        </div>
+      </div>
     </motion.article>
   );
 }

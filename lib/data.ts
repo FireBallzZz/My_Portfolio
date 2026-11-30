@@ -10,11 +10,11 @@ export const profile = {
   university: "University of Asia Pacific",
   tagline:
     "CSE undergrad · building production APIs, ML pipelines, and full-stack apps.",
-  bio: `I am a Computer Science and Engineering student at the University of Asia Pacific with a passion for software development, web technologies, and AI. I enjoy building practical applications, solving real-world problems, and continuously learning new technologies. Currently, I am doing my internship at Eutropia as a Backend Developer, where I ship production APIs and learn what real-world software teams look like.
+  bio: `I am a Computer Science and Engineering student at the University of Asia Pacific with a passion for software development, web technologies, and AI. I enjoy building practical applications, solving real-world problems, and continuously learning new technologies. From September to December 2026 I interned at Eutropia as a Backend Developer, shipping production APIs and learning how real-world software teams work.
 `,
   email: "forhadsiddique.official@gmail.com", 
   resumeUrl: "/resume.pdf",
-  avatar: "/avatar1.png",
+  avatar: "/avatar.webp",
 };
 
 export const socials = [
@@ -35,13 +35,14 @@ export const internships = [
     id: "eutropia",
     company: "Eutropia",
     role: "Backend Developer Intern",
-    period: "2025 — Present",
+    period: "Sep — Dec 2026",
     location: "Dhaka, Bangladesh (Hybrid)",
+    stack: ["Node.js", "REST APIs", "PostgreSQL", "API Integration", "Code review"],
     bullets: [
-      "Shipping production APIs on the backend team alongside senior engineers.",
-      "Designing and integrating REST endpoints, database schemas, and service-to-service contracts.",
-      "Owning parts of the codebase end-to-end — code review, deployment, and on-call rotation hygiene.",
-      "Bridging full-stack fundamentals from coursework with how real software ships.",
+      "Shipped production APIs on the backend team alongside senior engineers.",
+      "Designed and integrated REST endpoints, database schemas, and service-to-service contracts.",
+      "Owned parts of the codebase end-to-end — code review, deployment, and on-call rotation hygiene.",
+      "Bridged full-stack fundamentals from coursework with how real software ships.",
     ],
   },
 ];
@@ -117,7 +118,7 @@ export const projects: Project[] = [
   category: "Full-Stack · Productivity",
   year: "2026",
   links: [
-    { label: "Live demo", href: "focusdesk-dusky.vercel.app" }, // EDIT
+    { label: "Live demo", href: "https://focusdesk-dusky.vercel.app" }, // EDIT
     { label: "Repository", href: "https://github.com/FireBallzZz/focusdesk.git" }, // EDIT
   ],
 },
@@ -132,7 +133,7 @@ export const projects: Project[] = [
   category: "Finance · Dashboard",
   year: "2026",
   links: [
-    { label: "Live demo", href: " https://drive.google.com/file/d/1gckdWOZxM6vnVWkBfOj4iW2ar1wcupkO/view?usp=drive_link" },
+    { label: "Live demo", href: "https://drive.google.com/file/d/1gckdWOZxM6vnVWkBfOj4iW2ar1wcupkO/view?usp=drive_link" },
     { label: "Repository", href: "https://github.com/FireBallzZz/expense-tap.git" }, 
   ],
 },
@@ -162,7 +163,7 @@ export const projects: Project[] = [
   category: "Full-Stack · Finance",
   year: "2026",
   links: [
-    { label: "Live demo", href: "financeflow-sepia-five.vercel.app" }, 
+    { label: "Live demo", href: "https://financeflow-sepia-five.vercel.app" }, 
     { label: "Repository", href: "https://github.com/FireBallzZz/financeflow.git" }, 
   ],
 },
@@ -228,13 +229,6 @@ export const timeline: TimelineEntry[] = [
       "Moved from coursework into shipped software — full-stack apps end to end, and a first wave of applied machine-learning projects.",
   },
   {
-    id: "eutropia-internship",
-    period: "2025 — Present",
-    title: "Backend Developer Intern · Eutropia",
-    description:
-      "Joining the engineering team at Eutropia as a Backend Developer Intern — shipping production APIs, integrating services, and learning what real-world software teams look like day-to-day.",
-  },
-  {
     id: "research-begins",
     period: "2025",
     title: "Thesis research begins",
@@ -247,6 +241,13 @@ export const timeline: TimelineEntry[] = [
     title: "Pre-defense sprint",
     description:
       "Built the four-modality CV pipeline, the React teacher dashboard, and the full LaTeX thesis package. Passed pre-defense review.",
+  },
+  {
+    id: "eutropia-internship",
+    period: "Sep — Dec 2026",
+    title: "Backend Developer Intern · Eutropia",
+    description:
+      "Four months on the engineering team at Eutropia as a Backend Developer Intern — shipped production APIs, integrated services, and learned how real-world software teams work day-to-day.",
   },
   {
     id: "final-defense",

@@ -23,7 +23,7 @@ export default function Loader() {
 
     document.body.style.overflow = "hidden";
     const start = performance.now();
-    const duration = 1400;
+    const duration = 900;
     let raf = 0;
     const tick = (now: number) => {
       const elapsed = now - start;
@@ -55,22 +55,24 @@ export default function Loader() {
     <AnimatePresence>
       {!done && (
         <motion.div
-          className="fixed inset-0 z-[100] flex flex-col items-center justify-center gap-6 bg-void"
-          exit={{ opacity: 0, filter: "blur(8px)" }}
-          transition={{ duration: 0.6, ease: "easeInOut" }}
+          className="page-texture fixed inset-0 z-[100] flex flex-col items-center justify-center gap-5 bg-void"
+          exit={{ opacity: 0, scale: 1.04 }}
+          transition={{ duration: 0.5, ease: "easeInOut" }}
         >
-          <div className="font-mono text-xs tracking-[0.3em] text-muted">
-            INITIALIZING_PORTFOLIO.PY
-          </div>
-          <div className="relative h-px w-56 overflow-hidden bg-line sm:w-72">
-            <motion.div
-              className="absolute inset-y-0 left-0 bg-gradient-to-r from-violet to-cyan"
-              style={{ width: `${progress}%` }}
+          <div className="font-bangla text-[44px] leading-none text-teal">স্বাগতম</div>
+          <div className="sign text-[28px] text-red">Painting the rickshaw</div>
+          <div className="plate relative h-5 w-64 overflow-hidden rounded-full bg-panel sm:w-80">
+            <div
+              className="absolute inset-y-0 left-0 border-r-2 border-ink"
+              style={{
+                width: `${progress}%`,
+                background: "linear-gradient(90deg, #d7263d 0 25%, #12907e 25% 50%, #f4c430 50% 75%, #2a5bd7 75%)",
+                backgroundSize: "256px 100%",
+              }}
             />
           </div>
-          <div className="font-mono text-2xl font-medium text-ink">
-            {String(progress).padStart(3, "0")}
-            <span className="text-muted">%</span>
+          <div className="font-mono text-[14px] font-bold text-ink">
+            {String(progress).padStart(3, "0")}%
           </div>
         </motion.div>
       )}

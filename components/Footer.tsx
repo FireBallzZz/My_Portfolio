@@ -1,27 +1,27 @@
 "use client";
 
-import { ArrowUp } from "lucide-react";
 import { profile } from "@/lib/data";
-import MagneticButton from "./MagneticButton";
+import { HoodBand } from "./paint/Motifs";
 
 export default function Footer() {
   return (
-    <footer className="relative border-t border-line px-5 py-8 sm:px-10 sm:py-10 lg:px-16">
-      <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-6 sm:flex-row">
-        <p className="font-mono text-xs text-muted">
-          © {new Date().getFullYear()} {profile.name}. Built from scratch, shipped
-          with care.
-        </p>
-        <MagneticButton
-          variant="ghost"
-          className="px-4 py-2 text-xs"
-          onClick={() =>
-            window.scrollTo({ top: 0, behavior: "smooth" })
-          }
-        >
-          <ArrowUp size={14} />
-          Back to top
-        </MagneticButton>
+    <footer className="relative mt-10">
+      <HoodBand tassels={false} />
+      <div className="bg-ink px-5 pb-20 pt-10 text-panel sm:px-10 lg:px-16">
+        <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
+          <div>
+            <p className="font-bangla text-[30px] leading-none text-yellow">ধন্যবাদ</p>
+            <p className="mt-2 text-[14px] font-semibold text-panel/80">
+              © {new Date().getFullYear()} {profile.name}. Hand-painted in Dhaka, one pixel at a time.
+            </p>
+          </div>
+          <a
+            href="#hero"
+            className="plate plate-press inline-flex h-11 items-center rounded-xl bg-yellow px-5 text-[14px] font-extrabold text-ink"
+          >
+            Back to the top ↑
+          </a>
+        </div>
       </div>
     </footer>
   );

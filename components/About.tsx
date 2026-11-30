@@ -1,378 +1,93 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { motion, useInView, useMotionValue, useSpring } from "framer-motion";
-import { profile, stats } from "@/lib/data";
-import SectionTag from "./SectionTag";
+import { motion } from "framer-motion";
+import { profile, stats, internships } from "@/lib/data";
+import { Flower, LicencePlate, PAINTS, PaintHeading, Panel } from "./paint/Motifs";
 
-function Counter({ value, suffix }: { value: number; suffix: string }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true, amount: 0.8 });
-  const motionValue = useMotionValue(0);
-  const spring = useSpring(motionValue, { stiffness: 60, damping: 18 });
+const intern = internships[0];
+const PLATE_COLORS = [PAINTS.yellow, PAINTS.sky, PAINTS.pink, PAINTS.green];
 
-  useEffect(() => {
-    if (inView) motionValue.set(value);
-  }, [inView, value, motionValue]);
-
-  useEffect(() => {
-    return spring.on("change", (latest) => {
-      if (ref.current) {
-        ref.current.textContent = Math.round(latest).toString() + suffix;
-      }
-    });
-  }, [spring, suffix]);
-
-  return <span ref={ref}>0{suffix}</span>;
-}
-
-type Part = { t: string; c: "violet" | "cyan" | "ink" | "muted" };
-type Line = { type: "comment" | "code" | "result" | "blank"; parts: Part[] };
-
-const BIO_LINES: Line[] = [
-  { type: "comment", parts: [{ t: "# who am I?", c: "muted" }] },
-  {
-    type: "code",
-    parts: [
-      { t: "const", c: "violet" },
-      { t: " forhad", c: "ink" },
-      { t: " = ", c: "ink" },
-      { t: "{", c: "muted" },
-    ],
-  },
-  {
-    type: "code",
-    parts: [
-      { t: "  role", c: "cyan" },
-      { t: ": ", c: "muted" },
-      { t: '"CSE undergrad @ UAP"', c: "ink" },
-      { t: ",", c: "muted" },
-    ],
-  },
-  {
-    type: "code",
-    parts: [
-      { t: "  focus", c: "cyan" },
-      { t: ": [", c: "muted" },
-      { t: '"ML"', c: "ink" },
-      { t: ", ", c: "muted" },
-      { t: '"full-stack"', c: "ink" },
-      { t: ", ", c: "muted" },
-      { t: '"research"', c: "ink" },
-      { t: "],", c: "muted" },
-    ],
-  },
-  {
-    type: "code",
-    parts: [
-      { t: "  builds", c: "cyan" },
-      { t: ": ", c: "muted" },
-      { t: '"things that ship"', c: "ink" },
-      { t: ",", c: "muted" },
-    ],
-  },
-  { type: "code", parts: [{ t: "};", c: "muted" }] },
-  { type: "blank", parts: [] },
-  {
-    type: "code",
-    parts: [
-      { t: "forhad", c: "violet" },
-      { t: ".", c: "muted" },
-      { t: "thesis", c: "cyan" },
-      { t: "(", c: "muted" },
-    ],
-  },
-  {
-    type: "code",
-    parts: [
-      { t: "  input", c: "cyan" },
-      { t: ": ", c: "muted" },
-      { t: "classroom_video", c: "ink" },
-      { t: ",", c: "muted" },
-    ],
-  },
-  {
-    type: "code",
-    parts: [
-      { t: "  output", c: "cyan" },
-      { t: ": ", c: "muted" },
-      { t: "attention_score", c: "ink" },
-      { t: ", ", c: "muted" },
-      { t: "pedagogical_recs", c: "ink" },
-      { t: ",", c: "muted" },
-    ],
-  },
-  {
-    type: "code",
-    parts: [
-      { t: "  novel", c: "cyan" },
-      { t: ": ", c: "muted" },
-      { t: "true", c: "ink" },
-      { t: ", ", c: "muted" },
-      { t: "// AGG metric", c: "muted" },
-    ],
-  },
-  { type: "code", parts: [{ t: ");", c: "muted" }] },
-  { type: "blank", parts: [] },
-  {
-    type: "result",
-    parts: [
-      { t: "▸ ", c: "cyan" },
-      { t: "expected graduation", c: "muted" },
-      { t: "  ", c: "muted" },
-      { t: "2026", c: "ink" },
-    ],
-  },
-];
-
-const COLOR: Record<Part["c"], string> = {
-  violet: "text-violet",
-  cyan: "text-cyan",
-  ink: "text-ink",
-  muted: "text-muted",
-};
-
-/** Stylised "EU" mark — geometric, monogrammed. No external assets. */
-function EutropiaMark({ className = "" }: { className?: string }) {
+function Fact({ k, children }: { k: string; children: React.ReactNode }) {
   return (
-    <svg
-      viewBox="0 0 40 40"
-      className={className}
-      aria-label="Eutropia"
-      role="img"
-    >
-      <defs>
-        <linearGradient id="euGrad" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#22d3ee" />
-          <stop offset="100%" stopColor="#7c5cff" />
-        </linearGradient>
-      </defs>
-      <rect
-        x="1"
-        y="1"
-        width="38"
-        height="38"
-        rx="10"
-        fill="#0a0c14"
-        stroke="url(#euGrad)"
-        strokeWidth="1.5"
-      />
-      {/* Stylised "E" shape */}
-      <path
-        d="M13 11 H27 M13 11 V29 M13 20 H24 M13 29 H27"
-        stroke="url(#euGrad)"
-        strokeWidth="2"
-        strokeLinecap="round"
-        fill="none"
-      />
-      <circle cx="32" cy="20" r="1.6" fill="#22d3ee" />
-    </svg>
+    <>
+      <dt className="font-mono text-[13px] text-muted">{k}</dt>
+      <dd className="text-[15px] font-semibold text-ink">{children}</dd>
+    </>
   );
 }
 
 export default function About() {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const inView = useInView(containerRef, { once: true, amount: 0.2 });
-  const [shownLines, setShownLines] = useState(0);
-
-  useEffect(() => {
-    if (!inView) return;
-    if (shownLines >= BIO_LINES.length) return;
-    const line = BIO_LINES[shownLines];
-    const totalChars =
-      line.type === "code" || line.type === "result" || line.type === "comment"
-        ? line.parts.reduce((acc, p) => acc + p.t.length, 0)
-        : 0;
-    const delay =
-      line.type === "blank"
-        ? 60
-        : line.type === "comment"
-          ? 220
-          : Math.max(160, totalChars * 18);
-    const timer = setTimeout(() => setShownLines((s) => s + 1), delay);
-    return () => clearTimeout(timer);
-  }, [inView, shownLines]);
-
   return (
-    <section
-      id="about"
-      aria-labelledby="about-heading"
-      className="relative px-5 py-20 sm:px-10 sm:py-24 lg:px-16 lg:py-28"
-    >
+    <section id="about" aria-labelledby="about-heading" className="relative px-5 py-24 sm:px-10 lg:px-16 lg:py-28">
       <div className="mx-auto max-w-6xl">
-        <SectionTag index="01" stage="embedding" title="About" />
+        <PaintHeading bangla="আমার কথা" kicker="01 · about me" title="About" id="about-heading" color={PAINTS.pink} />
 
-        <div className="mt-10 grid grid-cols-1 gap-12 lg:grid-cols-[1.1fr_1fr]">
+        <div className="grid grid-cols-1 gap-12 lg:grid-cols-[1.1fr_0.9fr]">
           <motion.div
-            ref={containerRef}
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
+            initial={{ opacity: 0, y: 30, rotate: -1.5 }}
+            whileInView={{ opacity: 1, y: 0, rotate: -0.6 }}
             viewport={{ once: true, amount: 0.3 }}
-            transition={{ duration: 0.7, ease: "easeOut" }}
-            className="gradient-border relative overflow-hidden rounded-2xl"
+            transition={{ type: "spring", stiffness: 90, damping: 16 }}
+            className="relative"
           >
-            <div className="gradient-border-inner overflow-hidden rounded-[calc(1rem-1px)] bg-[#08091a]">
-              <div className="flex items-center justify-between border-b border-white/10 bg-white/[0.02] px-4 py-2.5">
-                <div className="flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f56]" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-[#ffbd2e]" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-[#27c93f]" />
-                </div>
-                <span className="font-mono text-[10px] uppercase tracking-wider text-muted">
-                  ~ /about/forhad.tsx
-                </span>
-                <span className="font-mono text-[10px] text-cyan">bio</span>
-              </div>
-              <pre
-                className="overflow-x-auto p-5 font-mono text-[12px] leading-6 sm:text-[13px]"
-                aria-label="Bio as code"
-              >
-                {BIO_LINES.slice(0, shownLines).map((line, i) => {
-                  if (line.type === "blank")
-                    return <div key={i} className="h-3" />;
-                  return (
-                    <div key={i} className="whitespace-pre-wrap">
-                      {line.parts.map((p, j) => (
-                        <span key={j} className={COLOR[p.c]}>
-                          {p.t}
-                        </span>
-                      ))}
-                      {line.type === "code" && i === shownLines - 1 && (
-                        <span className="animate-caret text-cyan">▍</span>
-                      )}
-                    </div>
-                  );
-                })}
-              </pre>
-            </div>
+            <Flower size={64} className="absolute -left-6 -top-7 z-10" petal={PAINTS.red} />
+            <Flower size={44} className="absolute -right-4 -top-5 z-10" petal={PAINTS.blue} delay={0.15} />
+            <Panel band={PAINTS.pink} innerClassName="p-6 sm:p-8">
+              <p className="text-[19px] font-medium leading-[32px] text-ink">{profile.bio.trim()}</p>
+              <dl className="mt-7 grid grid-cols-[92px_1fr] gap-x-4 gap-y-2.5 border-t-2 border-dashed border-ink/25 pt-6">
+                <Fact k="studying">B.Sc. CSE, {profile.university}</Fact>
+                <Fact k="based in">{profile.location} · GMT+6</Fact>
+                <Fact k="focus">Computer vision research, backend APIs, full-stack apps</Fact>
+                <Fact k="open to">Research collaborations, backend and full-stack roles</Fact>
+              </dl>
+            </Panel>
           </motion.div>
 
-          <div className="flex flex-col justify-between gap-8">
-            <motion.div
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.4 }}
-              transition={{ duration: 0.7, delay: 0.2 }}
-              className="grid grid-cols-2 gap-6"
-            >
-              {stats.map((stat, i) => (
-                <motion.div
-                  key={stat.label}
-                  initial={{ opacity: 0, y: 24 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.6 }}
-                  transition={{
-                    duration: 0.6,
-                    delay: i * 0.08,
-                    ease: "easeOut",
-                  }}
-                  className="border-l border-line pl-4"
-                >
-                  <div className="font-display text-3xl font-medium text-ink sm:text-4xl">
-                    <Counter value={stat.value} suffix={stat.suffix} />
-                  </div>
-                  <div className="mt-1 font-mono text-xs uppercase tracking-wider text-muted">
-                    {stat.label}
-                  </div>
-                </motion.div>
+          <div className="flex flex-col gap-10">
+            <div className="grid grid-cols-2 gap-5">
+              {stats.map((s, i) => (
+                <LicencePlate key={s.label} index={i} value={`${s.value}${s.suffix}`} label={s.label} color={PLATE_COLORS[i % PLATE_COLORS.length]} />
               ))}
-            </motion.div>
+            </div>
 
-            <motion.div
-              initial={{ opacity: 0 }}
-              whileInView={{ opacity: 1 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6, delay: 0.4 }}
-              className="space-y-2 border-t border-line pt-5 font-mono text-sm text-muted"
+            <motion.article
+              initial={{ opacity: 0, y: 30, rotate: 1.5 }}
+              whileInView={{ opacity: 1, y: 0, rotate: 0.6 }}
+              viewport={{ once: true, amount: 0.3 }}
+              transition={{ type: "spring", stiffness: 90, damping: 16, delay: 0.1 }}
             >
-              <div>
-                <span className="text-cyan">@</span> {profile.university}
-              </div>
-              <div>
-                <span className="text-cyan">@</span> {profile.location}
-              </div>
-              <div>
-                <span className="text-cyan">@</span> open to{" "}
-                <span className="text-ink">research collaborations</span> &amp;{" "}
-                <span className="text-ink">full-stack roles</span>
-              </div>
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6, delay: 0.5 }}
-              className="relative overflow-hidden rounded-2xl border border-cyan/30 bg-gradient-to-br from-cyan/[0.07] via-panel-2 to-violet/[0.04] p-4 sm:p-5"
-            >
-              {/* Header strip */}
-              <div className="flex items-center justify-between border-b border-line/60 pb-3">
-                <div className="flex items-center gap-3">
-                  <EutropiaMark className="h-10 w-10 shrink-0 sm:h-11 sm:w-11" />
-                  <div className="min-w-0">
-                    <div className="font-display text-base font-medium text-ink sm:text-lg">
-                      Eutropia
-                    </div>
-                    <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted">
-                      backend · production
+              <Panel band={PAINTS.green}>
+                <div className="flex items-start justify-between gap-4">
+                  <div className="flex items-center gap-3">
+                    <span className="plate flex h-12 w-12 items-center justify-center rounded-xl bg-green" aria-hidden>
+                      <span className="sign sign-sm text-[20px] leading-none text-yellow">E</span>
+                    </span>
+                    <div>
+                      <h3 className="text-[17px] font-extrabold text-ink">{intern.role}</h3>
+                      <p className="text-[14px] font-semibold text-muted">
+                        {intern.company} · {intern.period}
+                      </p>
                     </div>
                   </div>
+                  <span className="plate rotate-3 rounded-md bg-yellow px-2 py-0.5 text-[12px] font-extrabold text-ink">done ✓</span>
                 </div>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-400/10 px-2.5 py-1 font-mono text-[9px] uppercase tracking-wider text-emerald-300">
-                  <span className="relative flex h-1.5 w-1.5">
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
-                    <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                  </span>
-                  current
-                </span>
-              </div>
-
-              {/* Role */}
-              <div className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <h4 className="font-display text-lg font-medium text-ink sm:text-xl">
-                  Backend Developer Intern
-                </h4>
-                <span className="font-mono text-[11px] uppercase tracking-[0.15em] text-cyan">
-                  2025 — Present · Hybrid
-                </span>
-              </div>
-
-              {/* Bullet list */}
-              <ul className="mt-3 space-y-1.5 text-[12px] leading-relaxed text-violet-soft sm:text-[13px]">
-                <li className="flex gap-2">
-                  <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-cyan" />
-                  Shipping production APIs alongside senior backend engineers.
-                </li>
-                <li className="flex gap-2">
-                  <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-cyan" />
-                  Designing REST endpoints, schemas, and service-to-service contracts.
-                </li>
-                <li className="flex gap-2">
-                  <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-cyan" />
-                  Owning code review, deployment, and on-call hygiene end-to-end.
-                </li>
-              </ul>
-
-              {/* Footer chip row */}
-              <div className="mt-4 flex flex-wrap items-center gap-1.5 border-t border-line/60 pt-3">
-                {["Node.js", "REST APIs", "PostgreSQL", "API Integration", "Code Review"].map(
-                  (t) => (
-                    <span
-                      key={t}
-                      className="rounded-md border border-line bg-void/40 px-2 py-0.5 font-mono text-[10px] text-muted"
-                    >
+                <ul className="mt-5 flex flex-col gap-2.5">
+                  {intern.bullets.slice(0, 3).map((b, i) => (
+                    <li key={b} className="flex gap-3 text-[15px] leading-[23px] text-ink/85">
+                      <span className="mt-[7px] h-2.5 w-2.5 shrink-0 rotate-45 border-2 border-ink" style={{ background: [PAINTS.red, PAINTS.teal, PAINTS.yellow][i] }} aria-hidden />
+                      {b}
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-5 flex flex-wrap gap-2 border-t-2 border-dashed border-ink/25 pt-4">
+                  {intern.stack.map((t) => (
+                    <span key={t} className="rounded-full border-2 border-ink bg-panel-2 px-3 py-0.5 text-[13px] font-bold text-ink">
                       {t}
                     </span>
-                  )
-                )}
-              </div>
-
-              {/* Decorative glow */}
-              <span
-                className="pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full bg-cyan/10 blur-3xl"
-                aria-hidden
-              />
-            </motion.div>
+                  ))}
+                </div>
+              </Panel>
+            </motion.article>
           </div>
         </div>
       </div>
