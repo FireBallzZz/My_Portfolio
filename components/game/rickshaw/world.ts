@@ -97,7 +97,7 @@ export const STOPS: Stop[] = [
       eyebrow: `Stop 3 · Internship · ${intern.period}`,
       title: `${intern.role}, ${intern.company}`,
       lines: intern.bullets.slice(0, 3),
-      chips: ["Node.js", "REST APIs", "PostgreSQL", "Code review"],
+      chips: intern.stack,
     },
   },
   {

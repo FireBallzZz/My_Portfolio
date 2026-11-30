@@ -37,6 +37,7 @@ export const internships = [
     role: "Backend Developer Intern",
     period: "Sep — Dec 2026",
     location: "Dhaka, Bangladesh (Hybrid)",
+    stack: ["Node.js", "REST APIs", "PostgreSQL", "API Integration", "Code review"],
     bullets: [
       "Shipped production APIs on the backend team alongside senior engineers.",
       "Designed and integrated REST endpoints, database schemas, and service-to-service contracts.",

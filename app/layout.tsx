@@ -1,16 +1,16 @@
 import type { Metadata, Viewport } from "next";
 import { Space_Grotesk, Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
-import Loader from "@/components/Loader";
+import { Analytics } from "@vercel/analytics/next";
 import ScrollProgress from "@/components/ScrollProgress";
 import AmbientBackground from "@/components/AmbientBackground";
-import Cursor from "@/components/Cursor";
-import { profile } from "@/lib/data";
+import { profile, socials } from "@/lib/data";
+import { siteUrl } from "@/lib/site";
 
 const display = Space_Grotesk({
   subsets: ["latin"],
   variable: "--font-space-grotesk",
-  weight: ["400", "500", "700"],
+  weight: ["400", "500"],
   display: "swap",
 });
 
@@ -27,33 +27,59 @@ const mono = JetBrains_Mono({
   display: "swap",
 });
 
+const description = `${profile.roles.join(", ")} in ${profile.location}. ${profile.tagline}`;
+
 export const metadata: Metadata = {
-  title: profile.name,
-  description: profile.tagline,
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"
-  ),
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: `${profile.name} — ${profile.roles[0]} & ${profile.roles[1]}`,
+    template: `%s · ${profile.name}`,
+  },
+  description,
+  applicationName: profile.name,
+  authors: [{ name: profile.name, url: siteUrl }],
+  keywords: [
+    profile.name,
+    "machine learning",
+    "computer vision",
+    "full-stack developer",
+    "backend developer",
+    "Dhaka",
+    "portfolio",
+  ],
+  alternates: { canonical: "/" },
   openGraph: {
     title: profile.name,
-    description: profile.tagline,
-    type: "website",
-    url: process.env.NEXT_PUBLIC_SITE_URL,
+    description,
+    type: "profile",
+    url: "/",
     siteName: profile.name,
     locale: "en_US",
   },
   twitter: {
     card: "summary_large_image",
     title: profile.name,
-    description: profile.tagline,
+    description,
   },
-  robots: {
-    index: true,
-    follow: true,
-  },
+  robots: { index: true, follow: true },
+};
+
+/** schema.org Person — helps search engines show name, role and profiles. */
+const personJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: profile.name,
+  url: siteUrl,
+  image: `${siteUrl}${profile.avatar}`,
+  jobTitle: profile.roles[0],
+  description: profile.tagline,
+  address: { "@type": "PostalAddress", addressLocality: "Dhaka", addressCountry: "BD" },
+  alumniOf: { "@type": "CollegeOrUniversity", name: profile.university },
+  sameAs: socials.filter((s) => s.href.startsWith("http")).map((s) => s.href),
 };
 
 export const viewport: Viewport = {
-  themeColor: "#05060a",
+  themeColor: "#07080d",
   colorScheme: "dark",
 };
 
@@ -72,11 +98,16 @@ export default function RootLayout({
         >
           Skip to content
         </a>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(personJsonLd).replace(/</g, "\\u003c"),
+          }}
+        />
         <AmbientBackground />
-        <Cursor />
-        <Loader />
         <ScrollProgress />
         {children}
+        <Analytics />
       </body>
     </html>
   );

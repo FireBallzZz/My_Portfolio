@@ -4,13 +4,15 @@
  *  night-time Dhaka; each fare drops you at a chapter of the story. */
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowUpRight, Bell, Volume2, VolumeX, X } from "lucide-react";
+import { ArrowUpRight, Bell, Share2, Volume2, VolumeX, X } from "lucide-react";
 import clsx from "clsx";
 import { STOPS, type Stop, type StopId } from "./rickshaw/world";
 import { createGame, type GameApi, type TouchInput } from "./rickshaw/engine";
 import { sfx } from "./rickshaw/sound";
 
 type Phase = "intro" | "playing" | "card" | "summary";
+
+const BEST_KEY = "rickshaw-best-ms";
 
 const fmtTime = (ms: number) => {
   const s = Math.floor(ms / 1000);
@@ -138,6 +140,8 @@ export default function RickshawRun({ onExit }: { onExit: () => void }) {
   const [skipped, setSkipped] = useState(false);
   const [isTouch, setIsTouch] = useState(false);
   const [now, setNow] = useState(0);
+  const [best, setBest] = useState<{ ms: number; isNew: boolean } | null>(null);
+  const [shared, setShared] = useState(false);
 
   // play-time bookkeeping (pauses while reading a card)
   const accRef = useRef(0);
@@ -203,6 +207,7 @@ export default function RickshawRun({ onExit }: { onExit: () => void }) {
     accRef.current = 0;
     setEarned(0);
     setSkipped(false);
+    setShared(false);
     gameRef.current?.reset();
     sfx.bell();
     startLeg(0);
@@ -210,7 +215,18 @@ export default function RickshawRun({ onExit }: { onExit: () => void }) {
 
   const next = () => {
     if (leg + 1 >= STOPS.length) {
-      setNow(playMs());
+      const total = playMs();
+      setNow(total);
+      // personal best, kept in this browser only
+      let prev: number | null = null;
+      try {
+        const raw = window.localStorage.getItem(BEST_KEY);
+        prev = raw ? Number(raw) : null;
+        if (prev === null || total < prev) window.localStorage.setItem(BEST_KEY, String(Math.round(total)));
+      } catch {
+        /* storage blocked — no best time */
+      }
+      setBest({ ms: prev === null ? total : Math.min(prev, total), isNew: prev === null || total < prev });
       setPhase("summary");
       return;
     }
@@ -417,18 +433,42 @@ export default function RickshawRun({ onExit }: { onExit: () => void }) {
               {skipped ? "The whole route at a glance" : "Shift complete"}
             </h2>
             {!skipped && (
-              <dl className="mt-6 grid max-w-md grid-cols-3 gap-4">
-                {[
-                  ["Earned", taka(earned)],
-                  ["Time", fmtTime(now)],
-                  ["Fares", `${STOPS.length} of ${STOPS.length}`],
-                ].map(([k, v]) => (
-                  <div key={k}>
-                    <dt className="text-[12px] text-muted">{k}</dt>
-                    <dd className="mt-1 font-mono text-[22px] tabular-nums text-ink">{v}</dd>
-                  </div>
-                ))}
-              </dl>
+              <>
+                <dl className="mt-6 grid max-w-lg grid-cols-3 gap-4">
+                  {[
+                    ["Earned", taka(earned)],
+                    ["Time", fmtTime(now)],
+                    ["Best", best ? fmtTime(best.ms) : "—"],
+                  ].map(([k, v]) => (
+                    <div key={k} className="flex flex-col-reverse">
+                      <dt className="mt-1 text-[12px] text-muted">
+                        {k === "Best" && best?.isNew ? "New best" : k}
+                      </dt>
+                      <dd className="font-mono text-[22px] tabular-nums text-ink">{v}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <button
+                  onClick={async () => {
+                    const url = window.location.origin;
+                    const text = `I finished Rickshaw Run on Forhad's portfolio in ${fmtTime(now)} and earned ${taka(earned)}. Can you beat it?`;
+                    try {
+                      if (navigator.share) {
+                        await navigator.share({ title: "Rickshaw Run", text, url });
+                        return;
+                      }
+                      await navigator.clipboard.writeText(`${text} ${url}`);
+                      setShared(true);
+                    } catch {
+                      /* share cancelled */
+                    }
+                  }}
+                  className="mt-6 inline-flex h-9 items-center gap-2 rounded-lg border border-white/[0.09] bg-white/[0.03] px-3 text-[13px] text-ink transition-colors duration-150 hover:bg-white/[0.07]"
+                >
+                  <Share2 size={14} strokeWidth={1.5} className="text-muted" />
+                  {shared ? "Copied to clipboard" : "Share your time"}
+                </button>
+              </>
             )}
             <div className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-2">
               {STOPS.map((s) => (

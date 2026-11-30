@@ -1,27 +1,15 @@
-"use client";
-
-import { ArrowUp } from "lucide-react";
 import { profile } from "@/lib/data";
-import MagneticButton from "./MagneticButton";
 
 export default function Footer() {
   return (
-    <footer className="relative border-t border-line px-5 py-8 sm:px-10 sm:py-10 lg:px-16">
-      <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-6 sm:flex-row">
-        <p className="font-mono text-xs text-muted">
-          © {new Date().getFullYear()} {profile.name}. Built from scratch, shipped
-          with care.
+    <footer className="border-t border-white/[0.07] px-5 py-8 sm:px-10 lg:px-16">
+      <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-3 text-[13px] text-muted sm:flex-row sm:items-center">
+        <p>
+          © {new Date().getFullYear()} {profile.name}
         </p>
-        <MagneticButton
-          variant="ghost"
-          className="px-4 py-2 text-xs"
-          onClick={() =>
-            window.scrollTo({ top: 0, behavior: "smooth" })
-          }
-        >
-          <ArrowUp size={14} />
+        <a href="#hero" className="transition-colors duration-150 hover:text-ink">
           Back to top
-        </MagneticButton>
+        </a>
       </div>
     </footer>
   );

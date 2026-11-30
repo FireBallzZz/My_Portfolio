@@ -42,7 +42,7 @@ export default function Projects() {
     >
       <div className="mx-auto max-w-6xl">
         <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-end">
-          <SectionTag index="03" stage="inference" title="Selected Work" />
+          <SectionTag index="03" stage="inference" title="Selected work" id="projects-heading" />
           <div
             className="mb-5 flex items-center gap-1 rounded-[10px] border border-white/[0.07] bg-panel p-1"
             role="tablist"
