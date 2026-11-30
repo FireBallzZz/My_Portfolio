@@ -11,6 +11,7 @@ import Projects from "@/components/Projects";
 import Timeline from "@/components/Timeline";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
+import { OPEN_GAME_EVENT } from "@/components/RickshawScroll";
 
 // Lazy-load the game (and three.js with it) only when a visitor opts in.
 const RickshawRun = dynamic(() => import("@/components/game/RickshawRun"), {
@@ -32,6 +33,12 @@ export default function Home() {
 
   const openRpg = useCallback(() => setRpgOpen(true), []);
   const closeRpg = useCallback(() => setRpgOpen(false), []);
+
+  // The little scroll rickshaw at the bottom of the screen opens the game.
+  useEffect(() => {
+    window.addEventListener(OPEN_GAME_EVENT, openRpg);
+    return () => window.removeEventListener(OPEN_GAME_EVENT, openRpg);
+  }, [openRpg]);
 
   return (
     <>

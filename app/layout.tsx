@@ -3,6 +3,9 @@ import { Space_Grotesk, Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { Analytics } from "@vercel/analytics/next";
 import ScrollProgress from "@/components/ScrollProgress";
+import Loader from "@/components/Loader";
+import Cursor from "@/components/Cursor";
+import RickshawScroll from "@/components/RickshawScroll";
 import AmbientBackground from "@/components/AmbientBackground";
 import { profile, socials } from "@/lib/data";
 import { siteUrl } from "@/lib/site";
@@ -10,7 +13,7 @@ import { siteUrl } from "@/lib/site";
 const display = Space_Grotesk({
   subsets: ["latin"],
   variable: "--font-space-grotesk",
-  weight: ["400", "500"],
+  weight: ["400", "500", "700"],
   display: "swap",
 });
 
@@ -105,7 +108,10 @@ export default function RootLayout({
           }}
         />
         <AmbientBackground />
+        <Cursor />
+        <Loader />
         <ScrollProgress />
+        <RickshawScroll />
         {children}
         <Analytics />
       </body>

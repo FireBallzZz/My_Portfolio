@@ -2,6 +2,25 @@
 
 import { useEffect, useState } from "react";
 
+/** True on touch/coarse-pointer devices — used to skip cursor-follow and
+ *  tilt effects that don't make sense without a mouse. */
+export function useIsTouchDevice() {
+  const [isTouch, setIsTouch] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(pointer: coarse)");
+    const initial = setTimeout(() => setIsTouch(mq.matches), 0);
+    const handler = (e: MediaQueryListEvent) => setIsTouch(e.matches);
+    mq.addEventListener("change", handler);
+    return () => {
+      clearTimeout(initial);
+      mq.removeEventListener("change", handler);
+    };
+  }, []);
+
+  return isTouch;
+}
+
 /** Which section the reader is looking at, for nav highlighting. Nothing is
  *  highlighted above the first section; the last section wins at the very
  *  bottom even when it is too short to reach the middle of the screen. */

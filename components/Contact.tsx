@@ -1,8 +1,10 @@
-import { Mail, ArrowUpRight } from "lucide-react";
+"use client";
+
+import { motion } from "framer-motion";
+import { Mail, ArrowUpRight, MapPin, Clock } from "lucide-react";
 import { profile, socials } from "@/lib/data";
 import SectionTag from "./SectionTag";
-import Button from "./Button";
-import Reveal from "./Reveal";
+import MagneticButton from "./MagneticButton";
 import { GithubIcon, LinkedinIcon } from "./BrandIcons";
 
 const icons: Record<string, React.ElementType> = {
@@ -13,7 +15,7 @@ const icons: Record<string, React.ElementType> = {
 
 function displayValue(href: string) {
   if (href.startsWith("mailto:")) return href.replace("mailto:", "");
-  return href.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
+  return href.replace(/^https?:\/\//, "");
 }
 
 export default function Contact() {
@@ -26,59 +28,102 @@ export default function Contact() {
       <div className="mx-auto max-w-5xl">
         <SectionTag index="05" stage="output" title="Contact" />
 
-        <Reveal className="mt-10 grid grid-cols-1 gap-10 rounded-2xl border border-white/[0.08] bg-panel p-6 sm:p-10 lg:grid-cols-[1.1fr_0.9fr]">
-          <div className="flex flex-col gap-6">
-            <h3
-              id="contact-heading"
-              className="font-display text-[28px] font-medium leading-tight tracking-[-0.01em] text-ink sm:text-[34px]"
-            >
-              Let&rsquo;s build something worth shipping
-            </h3>
-            <p className="max-w-sm text-[16px] leading-[26px] text-muted">
-              Open to research collaborations, backend and full-stack roles. I
-              usually reply within a day.
-            </p>
-            <p className="font-mono text-[13px] text-muted">
-              {profile.location} · GMT+6
-            </p>
-            <div>
-              <Button href={`mailto:${profile.email}`}>
-                <Mail size={16} strokeWidth={1.75} />
-                Email me
-              </Button>
-            </div>
-          </div>
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ duration: 0.7, ease: "easeOut" }}
+          className="gradient-border relative mt-10 overflow-hidden rounded-[2rem]"
+        >
+          <div className="gradient-border-inner glass relative grid grid-cols-1 gap-10 rounded-[calc(2rem-1px)] p-8 sm:p-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-10">
+            <div
+              className="pointer-events-none absolute inset-0 -z-10 opacity-70"
+              style={{
+                background:
+                  "radial-gradient(55% 70% at 12% 0%, rgba(124,92,255,0.16), transparent 70%)",
+              }}
+              aria-hidden
+            />
 
-          <ul className="flex flex-col divide-y divide-white/[0.07] self-start overflow-hidden rounded-xl border border-white/[0.08]">
-            {socials.map((social) => {
-              const Icon = icons[social.label] ?? ArrowUpRight;
-              const external = social.href.startsWith("http");
-              return (
-                <li key={social.label}>
-                  <a
-                    href={social.href}
-                    target={external ? "_blank" : undefined}
-                    rel={external ? "noreferrer" : undefined}
-                    className="group flex items-center gap-3 px-4 py-3.5 transition-colors duration-150 hover:bg-white/[0.03]"
+            <div className="flex flex-col justify-between gap-8">
+              <div>
+                <div className="mb-5 flex items-center gap-2 font-mono text-xs text-cyan">
+                  <span className="h-1.5 w-1.5 rounded-full bg-cyan animate-pulse-soft" />
+                  available for opportunities
+                </div>
+                <h2
+                  id="contact-heading"
+                  className="font-display text-3xl font-medium leading-tight text-ink sm:text-4xl"
+                >
+                  Let&rsquo;s build something worth shipping.
+                </h2>
+                <p className="mt-4 max-w-sm text-muted">
+                  Open to research collaborations, full-stack roles, and
+                  anything in between. I usually reply within a day.
+                </p>
+              </div>
+
+              <div className="space-y-2 font-mono text-xs text-muted">
+                <div className="flex items-center gap-2">
+                  <MapPin size={12} className="text-cyan" />
+                  {profile.location}
+                </div>
+                <div className="flex items-center gap-2">
+                  <Clock size={12} className="text-cyan" />
+                  GMT+6 · flexible hours
+                </div>
+              </div>
+
+              <MagneticButton
+                href={`mailto:${profile.email}`}
+                variant="light"
+                cursorText="send"
+                className="w-fit"
+              >
+                <Mail size={16} />
+                Say hello
+              </MagneticButton>
+            </div>
+
+            <div
+              className="flex flex-col divide-y divide-line overflow-hidden rounded-2xl border border-line bg-void/40"
+              role="list"
+              aria-label="Social and contact links"
+            >
+              {socials.map((social) => {
+                const Icon = icons[social.label] ?? ArrowUpRight;
+                return (
+                  <motion.a
+                    key={social.label}
+                    href={social.href || "#"}
+                    target={social.href.startsWith("http") ? "_blank" : undefined}
+                    rel={social.href.startsWith("http") ? "noreferrer" : undefined}
+                    whileHover={{ x: 3 }}
+                    transition={{ type: "spring", stiffness: 400, damping: 30 }}
+                    className="group flex items-center gap-4 px-5 py-4 transition-colors hover:bg-white/[0.04]"
+                    role="listitem"
                   >
-                    <Icon width={18} height={18} strokeWidth={1.5} className="shrink-0 text-muted" />
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line text-muted transition-colors group-hover:border-cyan/50 group-hover:text-ink">
+                      <Icon width={16} height={16} />
+                    </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block text-[12px] text-muted">{social.label}</span>
-                      <span className="block truncate text-[14px] text-ink">
+                      <span className="block font-mono text-[10px] uppercase tracking-wider text-muted">
+                        {social.label}
+                      </span>
+                      <span className="block truncate text-sm text-ink">
                         {displayValue(social.href)}
                       </span>
                     </span>
                     <ArrowUpRight
-                      size={16}
-                      strokeWidth={1.5}
-                      className="shrink-0 text-muted transition-colors duration-150 group-hover:text-ink"
+                      size={15}
+                      className="shrink-0 text-muted transition-colors group-hover:text-cyan"
                     />
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
-        </Reveal>
+                  </motion.a>
+                );
+              })}
+            </div>
+          </div>
+        </motion.div>
       </div>
     </section>
   );

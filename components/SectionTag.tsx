@@ -1,22 +1,31 @@
+"use client";
+
+import { motion } from "framer-motion";
+
 type SectionTagProps = {
   index: string;
-  /** Pipeline stage — the page reads like an ML pipeline, input to output. */
   stage: string;
   title: string;
-  /** Id for the heading so the section's aria-labelledby resolves. */
+  /** Heading id so the section's aria-labelledby resolves. */
   id?: string;
 };
 
 export default function SectionTag({ index, stage, title, id }: SectionTagProps) {
   return (
-    <div className="mb-5 flex flex-col gap-3">
-      <p className="font-mono text-[12px] text-muted">
-        <span className="tabular-nums text-cyan">{index}</span> · {stage.replace(/_/g, " ")}
-      </p>
-      <h2
-        id={id}
-        className="font-display text-[32px] font-medium leading-[1.1] tracking-[-0.02em] text-ink sm:text-[40px] md:text-[48px]"
+    <div className="mb-5 flex flex-col gap-4">
+      <motion.div
+        initial={{ opacity: 0, x: -12 }}
+        whileInView={{ opacity: 1, x: 0 }}
+        viewport={{ once: true, amount: 0.8 }}
+        transition={{ duration: 0.5, ease: "easeOut" }}
+        className="flex items-center gap-3 font-mono text-xs text-cyan"
       >
+        <span className="h-1.5 w-1.5 rounded-full bg-cyan animate-pulse-soft" />
+        <span>
+          [ {index} · {stage.toUpperCase()} ]
+        </span>
+      </motion.div>
+      <h2 id={id} className="font-display text-3xl font-medium tracking-tight text-ink sm:text-4xl md:text-5xl">
         {title}
       </h2>
     </div>
