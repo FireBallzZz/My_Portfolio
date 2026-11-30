@@ -243,7 +243,7 @@ export default function RickshawRun({ onExit }: { onExit: () => void }) {
   const stop = STOPS[leg];
 
   return (
-    <div className="fixed inset-0 bg-[#0a0b14] text-ink">
+    <div className="theme-night fixed inset-0 bg-[#0a0b14] text-ink">
       <div ref={stageRef} className="absolute inset-0" />
 
       {/* Top bar */}

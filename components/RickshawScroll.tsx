@@ -48,7 +48,7 @@ export default function RickshawScroll() {
         className="absolute inset-x-0 bottom-[6px] h-px"
         style={{
           backgroundImage:
-            "linear-gradient(to right, rgba(233,234,242,0.22) 0 14px, transparent 14px 28px)",
+            "linear-gradient(to right, rgba(28,21,48,0.45) 0 14px, transparent 14px 28px)",
           backgroundSize: "28px 1px",
           backgroundPosition: lane,
         }}
@@ -81,7 +81,7 @@ export default function RickshawScroll() {
           <ellipse cx="60" cy="34" rx="10" ry="2.5" fill="#fff1c9" opacity="0.18" />
 
           {/* frame */}
-          <g stroke="#8a8fa3" strokeWidth="1.4" strokeLinecap="round" fill="none">
+          <g stroke="#1c1530" strokeWidth="1.4" strokeLinecap="round" fill="none">
             <path d="M16 31 L40 27 L52 32" />
             <path d="M50 17 L52 32" />
             <path d="M46.5 17 L51.5 17" />
@@ -120,10 +120,10 @@ export default function RickshawScroll() {
               key={w.cx}
               style={{ rotate: spin, originX: 0.5, originY: 0.5 }}
             >
-              <circle cx={w.cx} cy={w.cy} r={w.r} fill="none" stroke="#cfd3dc" strokeWidth="1.6" />
+              <circle cx={w.cx} cy={w.cy} r={w.r} fill="none" stroke="#1c1530" strokeWidth="1.6" />
               <path
                 d={`M${w.cx - w.r} ${w.cy} H${w.cx + w.r} M${w.cx} ${w.cy - w.r} V${w.cy + w.r}`}
-                stroke="#cfd3dc"
+                stroke="#1c1530"
                 strokeWidth="0.6"
                 opacity="0.7"
               />

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Space_Grotesk, Inter, JetBrains_Mono } from "next/font/google";
+import { Bricolage_Grotesque, Bungee, Bungee_Shade, Galada, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { Analytics } from "@vercel/analytics/next";
 import ScrollProgress from "@/components/ScrollProgress";
@@ -10,16 +10,33 @@ import AmbientBackground from "@/components/AmbientBackground";
 import { profile, socials } from "@/lib/data";
 import { siteUrl } from "@/lib/site";
 
-const display = Space_Grotesk({
+const body = Bricolage_Grotesque({
   subsets: ["latin"],
-  variable: "--font-space-grotesk",
-  weight: ["400", "500", "700"],
+  variable: "--font-bricolage",
   display: "swap",
 });
 
-const body = Inter({
+// Sign-painter lettering for headings.
+const sign = Bungee({
   subsets: ["latin"],
-  variable: "--font-inter",
+  weight: "400",
+  variable: "--font-bungee",
+  display: "swap",
+});
+
+// 3D-shaded sign face for the hero name.
+const shade = Bungee_Shade({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-bungee-shade",
+  display: "swap",
+});
+
+// Bangla display script for the painted Bangla lines.
+const bangla = Galada({
+  subsets: ["bengali", "latin"],
+  weight: "400",
+  variable: "--font-galada",
   display: "swap",
 });
 
@@ -82,8 +99,8 @@ const personJsonLd = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#07080d",
-  colorScheme: "dark",
+  themeColor: "#f4ead3",
+  colorScheme: "light",
 };
 
 export default function RootLayout({
@@ -93,7 +110,7 @@ export default function RootLayout({
     <html lang="en" className="scroll-smooth" suppressHydrationWarning>
       <body
         suppressHydrationWarning
-        className={`${display.variable} ${body.variable} ${mono.variable} bg-void text-ink font-body antialiased selection:bg-violet/30 selection:text-white`}
+        className={`${body.variable} ${sign.variable} ${shade.variable} ${bangla.variable} ${mono.variable} bg-void text-ink font-body antialiased selection:bg-yellow selection:text-ink`}
       >
         <a
           href="#main"

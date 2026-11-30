@@ -62,7 +62,7 @@ export default function Home() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.35 }}
-            className="fixed inset-0 z-[120] bg-void"
+            className="theme-night fixed inset-0 z-[120] bg-void"
             role="dialog"
             aria-modal="true"
             aria-label="Rickshaw Run — Forhad's World"
