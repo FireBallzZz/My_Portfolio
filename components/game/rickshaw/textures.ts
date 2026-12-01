@@ -167,3 +167,102 @@ export function glowTexture() {
   ctx.fillRect(0, 0, 128, 128);
   return toTexture(c);
 }
+
+/** The player's back board: a painted river scene on top and, below it,
+ *  hand-lettered Bangla: the rider's name and phone number, the way Dhaka
+ *  rickshaw owners paint theirs. Redraws once the Bangla web font loads. */
+export function riderPanelTexture(name: string, line2: string) {
+  const W = 512;
+  const H = 320;
+  const c = document.createElement("canvas");
+  c.width = W;
+  c.height = H;
+  const ctx = c.getContext("2d")!;
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+
+  const cssFamily =
+    getComputedStyle(document.body).getPropertyValue("--font-galada").trim() || "";
+  const family = `${cssFamily ? cssFamily + ", " : ""}"Nirmala UI", "Noto Sans Bengali", "Vrinda", sans-serif`;
+
+  const draw = () => {
+    // scene
+    const sky = ctx.createLinearGradient(0, 0, 0, 96);
+    sky.addColorStop(0, "#ff6b4a");
+    sky.addColorStop(1, "#ffd166");
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, 96);
+    ctx.fillStyle = "#fff3b0";
+    ctx.beginPath();
+    ctx.arc(380, 62, 24, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#1b998b";
+    ctx.fillRect(0, 80, W, 26);
+    ctx.fillStyle = "#3d2c1e";
+    ctx.beginPath();
+    ctx.moveTo(150, 92);
+    ctx.quadraticCurveTo(210, 110, 270, 92);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = "#fffaf0";
+    ctx.beginPath();
+    ctx.moveTo(204, 90);
+    ctx.lineTo(204, 48);
+    ctx.lineTo(236, 86);
+    ctx.closePath();
+    ctx.fill();
+    // flowers in the corners
+    const flower = (x: number, y: number, r: number, col: string) => {
+      ctx.fillStyle = col;
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.ellipse(x + Math.cos(a) * r * 0.6, y + Math.sin(a) * r * 0.6, r * 0.45, r * 0.28, a, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = "#f4c430";
+      ctx.beginPath();
+      ctx.arc(x, y, r * 0.3, 0, Math.PI * 2);
+      ctx.fill();
+    };
+    flower(40, 44, 24, "#ff4f9a");
+    flower(W - 40, 44, 24, "#ff4f9a");
+
+    // lettering board
+    ctx.fillStyle = "#d7263d";
+    ctx.fillRect(0, 106, W, H - 106);
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.lineJoin = "round";
+    ctx.font = `104px ${family}`;
+    ctx.lineWidth = 12;
+    ctx.strokeStyle = "#1c1530";
+    ctx.strokeText(name, W / 2, 176);
+    ctx.fillStyle = "#f4c430";
+    ctx.fillText(name, W / 2, 176);
+    ctx.font = `58px ${family}`;
+    ctx.lineWidth = 7;
+    ctx.strokeText(line2, W / 2, 268);
+    ctx.fillStyle = "#fffaf0";
+    ctx.fillText(line2, W / 2, 268);
+
+    // tin trim with punched dots
+    ctx.strokeStyle = "#e6e9ee";
+    ctx.lineWidth = 14;
+    ctx.strokeRect(7, 7, W - 14, H - 14);
+    ctx.fillStyle = "#1c1530";
+    for (let x = 20; x < W - 10; x += 22) {
+      ctx.beginPath();
+      ctx.arc(x, 7, 2.5, 0, Math.PI * 2);
+      ctx.arc(x, H - 7, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    tex.needsUpdate = true;
+  };
+  draw();
+  if (cssFamily && document.fonts?.load) {
+    void document.fonts.load(`104px ${cssFamily}`, name).then(draw).catch(() => undefined);
+  }
+  return tex;
+}

@@ -22,7 +22,9 @@ import {
   STOPS,
   blockCenter,
   isLandmark,
+  RIDER,
   roadAt,
+  toBanglaDigits,
   stopZone,
   type Stop,
   type StopId,
@@ -31,6 +33,7 @@ import {
   backPanelTexture,
   glowTexture,
   hoodTexture,
+  riderPanelTexture,
   signTexture,
   windowsTexture,
 } from "./textures";
@@ -122,105 +125,172 @@ function facadeBox(w: number, h: number, d: number, mat: THREE.Material, tile = 
   return new THREE.Mesh(g, mat);
 }
 
+/** Box stretched between two points: used for every frame tube. */
+function tube(a: THREE.Vector3, b: THREE.Vector3, t: number, mat: THREE.Material) {
+  const m = box(t, t, a.distanceTo(b), mat);
+  m.position.copy(a).lerp(b, 0.5);
+  m.lookAt(b);
+  return m;
+}
+const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
+
+/** A Dhaka cycle-rickshaw, built from primitives. Faces +z.
+ *  Layout (metres, before PLAYER_SCALE): front wheel at z 1.6, rider's
+ *  saddle at z 0.75, passenger seat at z -0.45 under a folding hood,
+ *  painted back board between the rear wheels. */
 function buildRickshaw(hood: THREE.Texture, back: THREE.Texture, simple = false) {
   const g = new THREE.Group();
-  const metal = lam(0x2b2f3a);
-  const chrome = lam(0xc9ced6);
+  const frame = lam(simple ? 0x2e86de : 0x1b998b);
+  const chrome = lam(0xd5dae2);
+  const dark = lam(0x1d1f27);
   const tyre = lam(0x111111);
+  const red = lam(0xb3202f);
+  const wood = lam(0x5a3d2b);
 
-  const wheel = () => {
+  /* wheels: tyre, chrome rim, hub, spokes */
+  const wheel = (r: number) => {
     const w = new THREE.Group();
-    const t = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.06, 6, 18), tyre);
+    const t = new THREE.Mesh(new THREE.TorusGeometry(r, 0.055, 8, 22), tyre);
     t.rotation.y = Math.PI / 2;
-    w.add(t);
-    if (!simple) {
-      for (let i = 0; i < 4; i++) {
-        const spoke = box(0.02, 0.8, 0.02, chrome);
-        spoke.rotation.x = (i / 4) * Math.PI;
-        w.add(spoke);
-      }
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(r - 0.07, 0.018, 6, 22), chrome);
+    rim.rotation.y = Math.PI / 2;
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.12, 8), chrome);
+    hub.rotation.z = Math.PI / 2;
+    w.add(t, rim, hub);
+    const spokes = simple ? 3 : 8;
+    for (let i = 0; i < spokes; i++) {
+      const sp = box(0.012, (r - 0.07) * 2, 0.012, chrome);
+      sp.rotation.x = (i / spokes) * Math.PI;
+      w.add(sp);
     }
     return w;
   };
-
-  const front = wheel();
-  front.position.set(0, 0.45, 1.5);
-  const rl = wheel();
-  rl.position.set(-0.6, 0.45, -0.5);
-  const rr = wheel();
-  rr.position.set(0.6, 0.45, -0.5);
+  const front = wheel(0.42);
+  front.position.set(0, 0.42, 1.6);
+  const rl = wheel(0.45);
+  rl.position.set(-0.64, 0.45, -0.45);
+  const rr = wheel(0.45);
+  rr.position.set(0.64, 0.45, -0.45);
   g.add(front, rl, rr);
 
-  // frame
-  const beam = box(0.1, 0.1, 2.1, metal);
-  beam.position.set(0, 0.7, 0.5);
-  const axle = box(1.3, 0.08, 0.08, metal);
-  axle.position.set(0, 0.45, -0.5);
-  const fork = box(0.06, 0.8, 0.06, chrome);
-  fork.position.set(0, 0.85, 1.5);
-  const bars = box(0.6, 0.05, 0.05, chrome);
-  bars.position.set(0, 1.25, 1.42);
-  g.add(beam, axle, fork, bars);
-
-  // passenger seat + footboard
-  const board = box(1.25, 0.06, 0.9, lam(0x3a2a1e));
-  board.position.set(0, 0.68, -0.2);
-  const seat = box(1.15, 0.22, 0.55, lam(0xb3202f));
-  seat.position.set(0, 1.0, -0.55);
-  const seatBack = box(1.15, 0.55, 0.12, lam(0xb3202f));
-  seatBack.position.set(0, 1.3, -0.82);
-  g.add(board, seat, seatBack);
-
-  // painted back panel
-  const panel = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.15, 0.7),
-    new THREE.MeshLambertMaterial({ map: back, emissive: 0x2a2018 })
+  /* frame */
+  g.add(
+    box(1.4, 0.06, 0.06, dark).translateY(0.45).translateZ(-0.45), // rear axle
+    tube(V(-0.46, 0.6, -0.75), V(-0.46, 0.6, 0.25), 0.06, frame), // side rails
+    tube(V(0.46, 0.6, -0.75), V(0.46, 0.6, 0.25), 0.06, frame),
+    tube(V(-0.46, 0.6, 0.25), V(0, 0.62, 0.55), 0.06, frame),
+    tube(V(0.46, 0.6, 0.25), V(0, 0.62, 0.55), 0.06, frame),
+    tube(V(0, 0.62, 0.55), V(0, 1.18, 1.48), 0.07, frame), // down tube to the head
+    tube(V(0, 0.62, 0.55), V(0, 1.28, 0.74), 0.06, frame), // seat post
+    tube(V(0, 1.24, 0.76), V(0, 1.18, 1.46), 0.05, frame), // top tube
+    tube(V(0, 0.42, 1.6), V(0, 1.28, 1.5), 0.05, chrome), // fork
+    tube(V(-0.36, 1.34, 1.42), V(0.36, 1.34, 1.42), 0.04, chrome) // handlebar
   );
-  panel.position.set(0, 0.95, -0.9);
+  for (const sx of [-1, 1]) {
+    const grip = box(0.12, 0.05, 0.05, dark);
+    grip.position.set(sx * 0.4, 1.34, 1.42);
+    g.add(grip);
+  }
+  // front mudguard + headlamp
+  const guard = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.12, 12, 1, true, -0.4, 1.6), frame);
+  guard.rotation.z = Math.PI / 2;
+  guard.position.set(0, 0.42, 1.6);
+  const lamp = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.06, 0.1, 10), chrome);
+  lamp.rotation.x = Math.PI / 2;
+  lamp.position.set(0, 1.12, 1.6);
+  const lens = new THREE.Mesh(new THREE.CircleGeometry(0.065, 12), basic(0xfff3c4));
+  lens.position.set(0, 1.12, 1.66);
+  g.add(guard, lamp, lens);
+  // crank + chain guard to the rear axle
+  const crank = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.04, 12), chrome);
+  crank.rotation.z = Math.PI / 2;
+  crank.position.set(0.06, 0.62, 0.55);
+  g.add(crank, tube(V(0.1, 0.6, 0.55), V(0.1, 0.47, -0.45), 0.05, dark));
+
+  /* passenger cabin */
+  const board = box(1.12, 0.05, 0.6, wood);
+  board.position.set(0, 0.64, 0.05);
+  const cushion = box(1.08, 0.2, 0.52, red);
+  cushion.position.set(0, 0.97, -0.45);
+  const piping = box(1.1, 0.03, 0.54, lam(0xfffaf0));
+  piping.position.set(0, 1.08, -0.45);
+  const backrest = box(1.08, 0.5, 0.1, red);
+  backrest.position.set(0, 1.3, -0.7);
+  const base = box(1.08, 0.3, 0.5, frame);
+  base.position.set(0, 0.74, -0.45);
+  g.add(board, cushion, piping, backrest, base);
+  for (const sx of [-1, 1]) {
+    g.add(
+      tube(V(sx * 0.56, 1.12, -0.15), V(sx * 0.56, 1.12, -0.7), 0.03, chrome), // armrest
+      tube(V(sx * 0.56, 0.88, -0.15), V(sx * 0.56, 1.12, -0.15), 0.03, chrome)
+    );
+  }
+
+  /* painted back board between the rear wheels, in a tin frame */
+  const tin = box(1.1, 0.7, 0.03, chrome);
+  tin.position.set(0, 0.66, -0.76);
+  const panel = new THREE.Mesh(new THREE.PlaneGeometry(1.02, 0.64), new THREE.MeshLambertMaterial({ map: back, emissive: 0x1a1410 }));
+  panel.position.set(0, 0.66, -0.78);
   panel.rotation.y = Math.PI;
-  g.add(panel);
+  g.add(tin, panel);
 
-  // hood — half cylinder with painted fabric
-  const hoodMesh = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.66, 0.66, 0.95, 18, 1, true, -Math.PI / 2, Math.PI),
-    new THREE.MeshLambertMaterial({ map: hood, side: THREE.DoubleSide })
-  );
+  /* folding hood: an arc over the seat, axis across the rickshaw, open at
+   * the front. Ribs at both sides and the middle, tassels on the front edge. */
+  const HOOD_R = 0.82;
+  const T0 = 1.0; // front edge angle (from straight ahead)
+  const hoodGeo = new THREE.CylinderGeometry(HOOD_R, HOOD_R, 1.16, 20, 1, true, T0, Math.PI - T0 + 0.15);
+  const hoodMesh = new THREE.Mesh(hoodGeo, new THREE.MeshLambertMaterial({ map: hood, side: THREE.DoubleSide }));
   hoodMesh.rotation.z = Math.PI / 2;
-  hoodMesh.rotation.y = Math.PI / 2;
-  hoodMesh.position.set(0, 1.55, -0.6);
-  hoodMesh.scale.set(1, 1, 0.85);
+  hoodMesh.position.set(0, 1.2, -0.48);
   g.add(hoodMesh);
+  if (!simple) {
+    for (const x of [-0.58, 0, 0.58]) {
+      const rib = new THREE.Mesh(new THREE.CylinderGeometry(HOOD_R + 0.01, HOOD_R + 0.01, 0.035, 20, 1, true, T0, Math.PI - T0 + 0.15), dark);
+      rib.rotation.z = Math.PI / 2;
+      rib.position.set(x, 1.2, -0.48);
+      g.add(rib);
+    }
+    // tassels hanging from the front edge of the hood
+    const edgeY = 1.2 + HOOD_R * Math.sin(T0);
+    const edgeZ = -0.48 + HOOD_R * Math.cos(T0);
+    const colors = [0xd7263d, 0xf4c430, 0x1b998b, 0x2e86de, 0xff4f9a];
+    for (let i = 0; i < 9; i++) {
+      const tas = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.16, 6), lam(colors[i % colors.length]));
+      tas.rotation.x = Math.PI;
+      tas.position.set(-0.52 + i * 0.13, edgeY - 0.1, edgeZ);
+      g.add(tas);
+    }
+    // hood support struts down to the armrests
+    for (const sx of [-1, 1]) g.add(tube(V(sx * 0.58, 1.12, -0.2), V(sx * 0.58, edgeY, edgeZ), 0.025, dark));
+  }
 
-  // rider
+  /* rider */
   const skin = lam(0x8d5a3b);
   const shirt = lam(simple ? 0x4a6fa5 : 0xf2f2f2);
   const lungi = lam(simple ? 0x2e7d5b : 0x1f6f8b);
-  const torso = box(0.38, 0.55, 0.26, shirt);
-  torso.position.set(0, 1.62, 0.78);
-  torso.rotation.x = 0.25;
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.15, 10, 8), skin);
-  head.position.set(0, 2.03, 0.88);
-  const gamcha = box(0.32, 0.06, 0.3, lam(0xd7263d));
-  gamcha.position.set(0, 2.15, 0.88);
-  const saddle = box(0.2, 0.06, 0.3, metal);
-  saddle.position.set(0, 1.3, 0.72);
-  g.add(torso, head, gamcha, saddle);
-
+  const saddle = box(0.2, 0.06, 0.3, dark);
+  saddle.position.set(0, 1.31, 0.74);
+  const torso = box(0.38, 0.56, 0.24, shirt);
+  torso.position.set(0, 1.62, 0.84);
+  torso.rotation.x = 0.35;
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.15, 12, 10), skin);
+  head.position.set(0, 2.04, 1.0);
+  const gamcha = box(0.32, 0.06, 0.3, red);
+  gamcha.position.set(0, 2.16, 1.0);
+  g.add(saddle, torso, head, gamcha);
+  for (const sx of [-1, 1]) {
+    g.add(tube(V(sx * 0.2, 1.82, 0.92), V(sx * 0.37, 1.36, 1.42), 0.07, skin)); // arms to the grips
+  }
   const legs: THREE.Group[] = [];
   for (const side of [-1, 1]) {
     const hip = new THREE.Group();
-    hip.position.set(0.11 * side, 1.32, 0.76);
-    const leg = box(0.13, 0.62, 0.14, lungi);
-    leg.position.y = -0.3;
+    hip.position.set(0.11 * side, 1.33, 0.76);
+    const leg = box(0.13, 0.66, 0.14, lungi);
+    leg.position.y = -0.32;
     hip.add(leg);
     g.add(hip);
     legs.push(hip);
   }
-
-  // headlamp + light pool
-  const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), basic(0xfff3c4));
-  lamp.position.set(0, 1.15, 1.6);
-  g.add(lamp);
 
   return { group: g, wheels: [front, rl, rr], legs };
 }
@@ -595,7 +665,8 @@ export function createGame(
   scene.add(beacon);
 
   /* ---------- player ---------- */
-  const player = buildRickshaw(hoodTex, backTex);
+  const riderTex = track(riderPanelTexture(RIDER.name, RIDER.phone ? toBanglaDigits(RIDER.phone) : "ঢাকা মেট্রো · রিক্সা"));
+  const player = buildRickshaw(hoodTex, riderTex);
   player.group.scale.setScalar(PLAYER_SCALE);
   player.group.traverse((o) => ((o as THREE.Mesh).castShadow = true));
   scene.add(player.group);
