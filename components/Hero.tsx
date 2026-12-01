@@ -9,6 +9,7 @@ import TypingText from "./TypingText";
 import PortraitArt from "./PortraitArt";
 import { GithubIcon, LinkedinIcon } from "./BrandIcons";
 import { Flower, HoodBand, Leaf, PAINTS, PlateButton } from "./paint/Motifs";
+import RickshawIcon from "./RickshawIcon";
 
 const socialIcons: Record<string, React.ElementType> = {
   GitHub: GithubIcon,
@@ -199,10 +200,8 @@ export default function Hero({ onEnterRpg }: { onEnterRpg?: () => void }) {
               className="plate plate-press group mt-8 flex w-full max-w-md items-center gap-4 rounded-2xl bg-blue p-3 pr-5 text-left text-panel"
               aria-label="Play Rickshaw Run, a short game about Forhad"
             >
-              <span className="flex h-14 w-14 shrink-0 flex-col overflow-hidden rounded-xl border-2 border-ink" aria-hidden>
-                {[PAINTS.red, PAINTS.teal, PAINTS.yellow, PAINTS.pink].map((c) => (
-                  <span key={c} className="flex-1" style={{ background: c }} />
-                ))}
+              <span className="flex h-14 w-[72px] shrink-0 items-center justify-center rounded-xl border-2 border-ink bg-[#fffaf0] px-1" aria-hidden>
+                <RickshawIcon className="h-11 w-16" />
               </span>
               <span className="min-w-0 flex-1">
                 <span className="sign sign-sm block text-[18px] leading-tight text-yellow">Rickshaw Run</span>

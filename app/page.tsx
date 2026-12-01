@@ -25,7 +25,8 @@ export default function Home() {
   useEffect(() => {
     if (!rpgOpen) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setRpgOpen(false);
+      // the game marks Esc as handled while driving (it opens its pause menu)
+      if (e.key === "Escape" && !e.defaultPrevented) setRpgOpen(false);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);

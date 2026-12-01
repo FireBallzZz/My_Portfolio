@@ -174,3 +174,16 @@ export function stopZone(stop: Stop): { x: number; z: number } {
 
 export const isLandmark = (i: number, j: number) =>
   STOPS.some((s) => s.block[0] === i && s.block[1] === j);
+
+/** What's painted on the back of the player's rickshaw, Dhaka style.
+ *  `phone` is optional: digits are converted to Bangla numerals. Leave it
+ *  empty to paint a Dhaka plate instead. It is public on the live site. */
+export const RIDER = {
+  name: "রাজন ভাই",
+  phone: "",
+};
+
+const BN_DIGITS = ["০", "১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯"];
+export function toBanglaDigits(s: string) {
+  return s.replace(/[0-9]/g, (d) => BN_DIGITS[Number(d)]);
+}
